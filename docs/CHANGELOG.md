@@ -42,3 +42,9 @@ All notable project changes are logged here by stage.
 - Visually inspected all 4 charts and 7 PDF pages to fix table wrapping, title margins, and negative-base lift display.
 - Created root `README.md` with project summary, structure, local reproduction steps, and deployment link placeholders.
 - Updated `docs/M7_AI_LOG.md`.
+
+## Post-Stage 6 QA Polish (2026-12-24)
+- Fixed Plotly heatmap x-axis parsing `"00-01"`..`"03-04"` as dates in `dashboard/app.py` by enforcing `type="category"` with explicit `categoryarray` ordering.
+- Standardized `<1e-100` p-value formatting and `"—"` Lift % on negative baselines in both `dashboard/app.py` (Tab 2) and `scripts/build_report.py` (Page 5 M4 table).
+- Renamed and rounded Tab 3 Halo & Forecast table columns (`Forecast Orders`, `80%/95% PI`, `User Segment`, `Period`, 2-decimal rates/currency).
+- Re-verified `streamlit.testing.v1.AppTest` (0 exceptions) and regenerated `report/Zippto_Night_Owl_Report.pdf`.

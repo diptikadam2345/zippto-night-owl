@@ -120,6 +120,14 @@ def fmt_inr(val: float, decimals: int = 2) -> str:
     return f"{sign}₹{abs(val):,.{decimals}f}"
 
 
+def fmt_pval(p: float) -> str:
+    if p < 1e-100:
+        return "<1e-100"
+    if p < 0.001:
+        return f"{p:.2e}"
+    return f"{p:.4f}"
+
+
 def style_fig(fig: go.Figure, title: str, height: int = 380) -> go.Figure:
     fig.update_layout(
         title=dict(text=title, font=dict(size=15, color=PALETTE["slate"])),
@@ -485,6 +493,13 @@ def render_app() -> None:
             aspect="auto",
         )
         heat_fig = style_fig(heat_fig, "Full CM / Order (INR) by City and Hour Band", height=360)
+        heat_fig.update_xaxes(
+            type="category",
+            categoryorder="array",
+            categoryarray=ALL_HOUR_BANDS,
+            title_text="Hour Band (IST)",
+        )
+        heat_fig.update_yaxes(type="category", title_text="City")
         h_col.plotly_chart(heat_fig, width="stretch")
         t_col.dataframe(
             drill_df.sort_values(["City", "Hour Band"]),
@@ -534,9 +549,27 @@ def render_app() -> None:
         )
 
         eff = data["exp_effects"].copy()
-        disp_eff = eff[["metric", "treat_mean", "ctrl_mean", "diff", "lift_pct", "ci_low", "ci_high", "p_value", "se_method"]].copy()
-        disp_eff.columns = ["Metric", "Free Delivery", "Control", "Diff", "Lift %", "CI Low", "CI High", "p-value", "Method"]
-        st.dataframe(disp_eff, width="stretch", hide_index=True)
+        eff_rows = []
+        for _, r in eff.iterrows():
+            is_pct = r["unit"] == "proportion"
+            is_ord = "orders/" in r["unit"]
+            if is_pct:
+                fmt_v = lambda x: f"{x * 100.0:.2f}%"
+            elif is_ord:
+                fmt_v = lambda x: f"{x:.4f}"
+            else:
+                fmt_v = lambda x: fmt_inr(x)
+            eff_rows.append({
+                "Metric": r["metric"],
+                "Free Delivery": fmt_v(r["treat_mean"]),
+                "Control": fmt_v(r["ctrl_mean"]),
+                "Diff": fmt_v(r["diff"]),
+                "Lift %": "—" if r["ctrl_mean"] < 0 else f"{r['lift_pct']:+.2f}%",
+                "95% CI": f"[{fmt_v(r['ci_low'])}, {fmt_v(r['ci_high'])}]",
+                "p-value": fmt_pval(float(r["p_value"])),
+                "Method": r["se_method"],
+            })
+        st.dataframe(pd.DataFrame(eff_rows), width="stretch", hide_index=True)
 
         nov = data["exp_novelty"].copy()
         c_nov1, c_nov2 = st.columns(2)
@@ -569,7 +602,20 @@ def render_app() -> None:
         c_nov2.plotly_chart(fig_vm, width="stretch")
 
         with st.expander("Pre-Launch Baseline Balance (Weeks 1-8)"):
-            st.dataframe(data["exp_balance"], width="stretch", hide_index=True)
+            bal = data["exp_balance"].copy()
+            bal_rows = []
+            for _, r in bal.iterrows():
+                is_orders = "orders" in r["metric"]
+                fmt_b = (lambda x: f"{x:.4f}") if is_orders else (lambda x: f"{x:.2f}")
+                bal_rows.append({
+                    "Metric": r["metric"],
+                    "Free Delivery": fmt_b(r["treat_mean"]),
+                    "Control": fmt_b(r["ctrl_mean"]),
+                    "Diff": fmt_b(r["diff"]),
+                    "95% CI": f"[{fmt_b(r['ci_low'])}, {fmt_b(r['ci_high'])}]",
+                    "p-value": fmt_pval(float(r["p_value"])),
+                })
+            st.dataframe(pd.DataFrame(bal_rows), width="stretch", hide_index=True)
 
     with tab3:
         st.subheader("Day-Order Halo vs. Cannibalization Check")
@@ -579,14 +625,35 @@ def render_app() -> None:
             "Experimental DiD shows +0.039 day orders/user (p = 0.125) and +₹38.53 day GMV/user (p = 0.018): "
             "no cannibalization, yet combined day+night variable margin is still -₹7.75/user (p = 0.014)."
         )
-        c_h1.dataframe(data["halo_exp"], width="stretch", hide_index=True)
+        halo_exp_disp = []
+        for _, r in data["halo_exp"].iterrows():
+            is_inr = "INR" in r["metric"]
+            fmt_h = (lambda x: fmt_inr(x)) if is_inr else (lambda x: f"{x:.2f}")
+            halo_exp_disp.append({
+                "Metric": r["metric"],
+                "Free Delivery": fmt_h(r["treat_mean"]),
+                "Control": fmt_h(r["ctrl_mean"]),
+                "Diff": fmt_h(r["diff"]),
+                "Lift %": f"{r['lift_pct']:+.2f}%",
+                "95% CI": f"[{fmt_h(r['ci_low'])}, {fmt_h(r['ci_high'])}]",
+                "p-value": fmt_pval(float(r["p_value"])),
+            })
+        c_h1.dataframe(pd.DataFrame(halo_exp_disp), width="stretch", hide_index=True)
 
         c_h2.markdown("**Observational DiD (Night Buyers vs. Day-Only Users)**")
         c_h2.caption(
             "Conditioning on post-launch night buyers introduces selection bias (-0.053 day orders/user, p = 0.089) "
             "and illustrates why the randomized DiD is the reliable causal benchmark."
         )
-        c_h2.dataframe(data["halo_obs"], width="stretch", hide_index=True)
+        obs = data["halo_obs"].copy()
+        obs_disp = pd.DataFrame({
+            "User Segment": obs["is_night_buyer"].map({0: "Day-Only Users", 1: "Night Buyers"}),
+            "Period": obs["is_post"].map({0: "Pre-Launch (W1-W8)", 1: "Post-Launch (W9-W16)"}),
+            "Assigned Users": obs["users"].map(lambda x: f"{int(x):,}"),
+            "Day Orders / User": obs["day_orders_per_user"].map(lambda x: f"{x:.2f}"),
+            "Day GMV / User": obs["day_gmv_per_user"].map(lambda x: fmt_inr(x)),
+        })
+        c_h2.dataframe(obs_disp, width="stretch", hide_index=True)
 
         st.subheader("4-Week Night Demand Forecast (Weeks 17-20)")
         fc_scope = st.selectbox("Forecast Scope", ["Overall"] + ALL_CITIES, index=0)
@@ -647,13 +714,19 @@ def render_app() -> None:
         fc_fig.update_yaxes(title_text="Weekly Night Orders")
         st.plotly_chart(fc_fig, width="stretch")
 
-        st.dataframe(
-            data["fc_pred"][data["fc_pred"]["scope"] == fc_scope][
-                ["scenario", "week_num", "week_start", "week_end", "forecast_orders", "pi80_low", "pi80_high", "pi95_low", "pi95_high"]
-            ],
-            width="stretch",
-            hide_index=True,
-        )
+        fc_tbl = data["fc_pred"][data["fc_pred"]["scope"] == fc_scope].sort_values(["scenario", "week_num"]).copy()
+        fc_disp = pd.DataFrame({
+            "Scenario": fc_tbl["scenario"],
+            "Week": fc_tbl["week_num"].map(lambda w: f"W{int(w)}"),
+            "Week Start": fc_tbl["week_start"],
+            "Week End": fc_tbl["week_end"],
+            "Forecast Orders": fc_tbl["forecast_orders"].map(lambda x: f"{x:,.0f}"),
+            "80% PI Low": fc_tbl["pi80_low"].map(lambda x: f"{x:,.0f}"),
+            "80% PI High": fc_tbl["pi80_high"].map(lambda x: f"{x:,.0f}"),
+            "95% PI Low": fc_tbl["pi95_low"].map(lambda x: f"{x:,.0f}"),
+            "95% PI High": fc_tbl["pi95_high"].map(lambda x: f"{x:,.0f}"),
+        })
+        st.dataframe(fc_disp, width="stretch", hide_index=True)
 
     with tab4:
         st.subheader("Ask the Data (Zero-API-Key DuckDB Query Engine)")

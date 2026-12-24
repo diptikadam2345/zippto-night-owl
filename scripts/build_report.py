@@ -617,6 +617,8 @@ def build_pdf(
         fmt_v = (lambda x: f"{x*scale:.2f}{sfx}") if is_pct else (lambda x: f"{x:.4f}" if "orders/" in r["unit"] else fmt_inr(x))
         ci_txt = f"[{fmt_v(r['ci_low'])}, {fmt_v(r['ci_high'])}]"
         lift_str = "—" if r["ctrl_mean"] < 0 else f"{r['lift_pct']:+.2f}%"
+        p_val = float(r["p_value"])
+        p_str = "<1e-100" if p_val < 1e-100 else (f"{p_val:.2e}" if p_val < 0.001 else f"{p_val:.4f}")
         exp_tbl.append([
             r["metric"],
             fmt_v(r["treat_mean"]),
@@ -624,7 +626,7 @@ def build_pdf(
             fmt_v(r["diff"]),
             lift_str,
             ci_txt,
-            f"{r['p_value']:.2e}" if r["p_value"] < 0.001 else f"{r['p_value']:.4f}",
+            p_str,
         ])
     story.append(make_table(exp_tbl, [usable_w * 0.30, usable_w * 0.10, usable_w * 0.10, usable_w * 0.10, usable_w * 0.09, usable_w * 0.21, usable_w * 0.10], "DV", "DVB", {1, 2, 3, 4, 6}, pad_v=3.5))
     story.append(Spacer(1, 3 * mm))
