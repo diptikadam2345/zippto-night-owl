@@ -25,3 +25,8 @@ All notable project changes are logged here by stage.
 - Exported `data_cleaned/exp_balance.parquet`, `exp_city_balance.parquet`, `exp_effects.parquet`, `exp_weekly_novelty.parquet`, and `stage3_summary.json`.
 - Verified covariate adjustment for signup tenure and city leaves treatment estimates unchanged (`+0.0966` vs `+0.0968` orders/user; `-₹12.73` vs `-₹12.73` var. margin/user).
 - Updated `docs/M7_AI_LOG.md`.
+
+## Stage 4 - Bonus Halo/Cannibalization and 4-Week Demand Forecast (2026-12-24)
+- Created `scripts/04_bonus_analysis.py` running randomized day-order halo/cannibalization checks (post-launch Welch t-tests and W1-W8 vs W9-W16 Difference-in-Differences), an observational night-buyer vs day-only DiD comparison, and 4-week (W17-W20) damped-trend Holt demand forecasts overall, by city, and under free-delivery removal.
+- Exported `data_cleaned/bonus_halo_experimental.parquet`, `bonus_halo_observational.parquet`, `bonus_night_history.parquet`, `bonus_night_forecast.parquet`, and `stage4_summary.json`.
+- Updated `docs/M7_AI_LOG.md`.
