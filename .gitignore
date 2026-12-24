@@ -1,0 +1,21 @@
+# Python environment and cache
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Secrets, logs, and temp files
+.env
+*.log
+*.tmp
+
+# Raw datasets and local DuckDB database (commit data_cleaned/*.parquet for dashboard)
+dataset/*.csv
+*.duckdb
+*.duckdb.wal
