@@ -30,3 +30,8 @@ All notable project changes are logged here by stage.
 - Created `scripts/04_bonus_analysis.py` running randomized day-order halo/cannibalization checks (post-launch Welch t-tests and W1-W8 vs W9-W16 Difference-in-Differences), an observational night-buyer vs day-only DiD comparison, and 4-week (W17-W20) damped-trend Holt demand forecasts overall, by city, and under free-delivery removal.
 - Exported `data_cleaned/bonus_halo_experimental.parquet`, `bonus_halo_observational.parquet`, `bonus_night_history.parquet`, `bonus_night_forecast.parquet`, and `stage4_summary.json`.
 - Updated `docs/M7_AI_LOG.md`.
+
+## Stage 5 - Interactive Streamlit Dashboard (2026-12-24)
+- Created `.streamlit/config.toml` (clean light theme) and `dashboard/app.py` loading exclusively from `data_cleaned/*.parquet` via relative paths and `@st.cache_data` for zero-login Streamlit Community Cloud deployment.
+- Implemented sidebar filters (Period, City, Hour Band, Week, Experiment Group), 6 M5 KPI cards, Unit Economics & City x Hour-Band drill-down + Store-Night utilization, Experiment & Novelty decay charts, Halo/Cannibalization + 4-week Forecast fan chart, and a zero-API-key DuckDB "Ask the Data" tab.
+- Verified with `streamlit.testing.v1.AppTest` across default and Night-only filter states (0 exceptions) and verified all 8 Ask-the-Data SQL presets.
