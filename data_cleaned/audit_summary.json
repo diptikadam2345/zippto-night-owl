@@ -1,0 +1,74 @@
+{
+  "raw_orders_rows": 340249,
+  "raw_utc_rows_legacy_pos": 102224,
+  "raw_ist_rows_app": 238025,
+  "city_variant_rows_fixed": 102359,
+  "raw_city_counts": {
+    "Bengaluru": 80300,
+    "Mumbai": 72839,
+    "Gurugram": 42640,
+    "Hyderabad": 42111,
+    "Bombay": 15687,
+    "mumbai": 15577,
+    "bengaluru ": 11624,
+    "Bangalore": 11578,
+    "BLR": 11501,
+    "Gurgaon": 9228,
+    "gurugram": 9088,
+    "hyderabad ": 9041,
+    "Hyd": 9035
+  },
+  "deduplication": {
+    "raw_rows": 340249,
+    "exact_duplicate_rows": 1133,
+    "non_exact_duplicate_order_id_rows": 2569,
+    "total_duplicate_order_id_rows_removed": 3702,
+    "rows_after_dedup": 336547,
+    "exact_dup_breakdown": {
+      "CANCELLED|test=False": 37,
+      "CANCELLED|test=True": 1,
+      "DELIVERED|test=False": 1048,
+      "DELIVERED|test=True": 5,
+      "REFUNDED|test=False": 42
+    },
+    "non_exact_dup_breakdown": {
+      "CANCELLED|test=False": 64,
+      "DELIVERED|test=False": 2413,
+      "DELIVERED|test=True": 11,
+      "REFUNDED|test=False": 81
+    },
+    "dup_business_field_mismatches": 0
+  },
+  "test_rows_removed_after_dedup": 900,
+  "test_rows_removed_by_status": {
+    "CANCELLED": 30,
+    "DELIVERED": 870
+  },
+  "non_test_dedup_rows": 335647,
+  "non_test_status_counts": {
+    "DELIVERED": 316981,
+    "REFUNDED": 10005,
+    "CANCELLED": 8661
+  },
+  "orders_clean_rows": 316981,
+  "refunds_clean_rows": 10005,
+  "ist_min_delivered": "2026-08-03 06:00:31",
+  "ist_max_delivered": "2026-11-22 23:59:33",
+  "post_launch_nights": 56,
+  "night_enabled_stores": 16,
+  "total_store_nights": 896,
+  "zero_order_store_nights": 0,
+  "post_launch_delivered_orders": 173726,
+  "post_launch_night_orders": 29343,
+  "post_launch_day_orders": 144383,
+  "refund_timestamp_audit": {
+    "refund_rows_total": 10005,
+    "refund_ts_differs_from_parent": 10005,
+    "refund_night_flag_differs_from_parent": 4303,
+    "refund_launch_flag_differs_from_parent": 33,
+    "refund_rows_on_2026_11_23": 36
+  },
+  "customers_rows": 42000,
+  "stores_rows": 28,
+  "riders_rows": 240
+}

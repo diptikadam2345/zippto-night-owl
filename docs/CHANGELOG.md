@@ -7,3 +7,9 @@ All notable project changes are logged here by stage.
 - Created `requirements.txt` with core analytical, statistical, dashboard, and PDF reporting dependencies.
 - Created Python `.venv` using `uv` and installed project dependencies.
 - Initialized `docs/CHANGELOG.md` and `docs/M7_AI_LOG.md`.
+- Initialized Git repository on `main` (`chore: stage 0 project setup, gitignore, and docs`).
+
+## Stage 1 - Data Cleaning and Audit (2026-12-24)
+- Added `scripts/01_cleaning.py` to normalize cities, convert `legacy_pos` UTC timestamps to naive `Asia/Kolkata`, verify field equality and deduplicate by `order_id`, exclude test and cancelled rows, link `-R` refunds to parent delivered orders, and build the 896-row `store_nights_calendar`.
+- Exported compressed `.parquet` tables to `data_cleaned/` and built local `data_cleaned/zippto.duckdb`.
+- Created `docs/DATA_AUDIT.md` (M1) with full row reconciliation (`340,249` raw -> `316,981` cleaned delivered) and updated `docs/M7_AI_LOG.md`.
