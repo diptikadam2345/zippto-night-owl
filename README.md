@@ -1,8 +1,8 @@
 # Zippto Night Owl: Unit Economics & Experiment Analysis
 
 **Submission Links (Public / No Login Required)**
-- **Live Dashboard (Streamlit Community Cloud)**: `<ADD_PUBLIC_STREAMLIT_URL_HERE>`
-- **Public Report & 1-Page CFO Memo (PDF / Google Doc)**: `<ADD_PUBLIC_REPORT_URL_HERE>`
+- **Live Dashboard (Streamlit Community Cloud)**: https://zippto-night-owl-2345.streamlit.app/
+- **Public Report & 1-Page CFO Memo (PDF / Google Doc)**: https://drive.google.com/drive/folders/1BIJnbKjcundHOUvauZ0szi7N_WwBkUsx
 
 ---
 
