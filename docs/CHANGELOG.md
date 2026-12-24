@@ -19,3 +19,9 @@ All notable project changes are logged here by stage.
 - Created `scripts/02_unit_economics_and_12q.py` to execute all SQL files directly in DuckDB and cross-verify every metric independently in `pandas` (zero mismatches).
 - Exported `data_cleaned/ue_segment.parquet`, `ue_hour_band.parquet`, `ue_city.parquet`, `ue_city_hour_band.parquet`, and `stage2_summary.json`.
 - Created `docs/ANSWERS_12Q.md` (M2 + M3) documenting exact answers, SQL queries, refund accounting sensitivity, and pro-rata vs hourly-fixed store-cost waterfalls.
+
+## Stage 3 - Experiment Readout and Novelty Analysis (2026-12-24)
+- Created `scripts/03_experiment_analysis.py` covering SRM chi-square test, pre-launch baseline balance (Weeks 1-8), treatment effects across conversion, frequency, AOV, variable margin, and full CM (with two-proportion z, Welch t-tests, and customer-clustered OLS SEs), and Week 9-16 weekly novelty decay tests.
+- Exported `data_cleaned/exp_balance.parquet`, `exp_city_balance.parquet`, `exp_effects.parquet`, `exp_weekly_novelty.parquet`, and `stage3_summary.json`.
+- Verified covariate adjustment for signup tenure and city leaves treatment estimates unchanged (`+0.0966` vs `+0.0968` orders/user; `-₹12.73` vs `-₹12.73` var. margin/user).
+- Updated `docs/M7_AI_LOG.md`.
