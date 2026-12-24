@@ -35,3 +35,10 @@ All notable project changes are logged here by stage.
 - Created `.streamlit/config.toml` (clean light theme) and `dashboard/app.py` loading exclusively from `data_cleaned/*.parquet` via relative paths and `@st.cache_data` for zero-login Streamlit Community Cloud deployment.
 - Implemented sidebar filters (Period, City, Hour Band, Week, Experiment Group), 6 M5 KPI cards, Unit Economics & City x Hour-Band drill-down + Store-Night utilization, Experiment & Novelty decay charts, Halo/Cannibalization + 4-week Forecast fan chart, and a zero-API-key DuckDB "Ask the Data" tab.
 - Verified with `streamlit.testing.v1.AppTest` across default and Night-only filter states (0 exceptions) and verified all 8 Ask-the-Data SQL presets.
+
+## Stage 6 - Charts, PDF Report, 1-Page CFO Memo, and README (2026-12-24)
+- Created `scripts/build_report.py` generating 4 matplotlib PNG charts in `docs/charts/` and compiling the 7-page `report/Zippto_Night_Owl_Report.pdf` using bundled `DejaVuSans` TTF fonts for clean `₹` rendering.
+- Enforced strict 1-page CFO Memo on Page 1 via `MemoTrackerDoc` (verified PageBreak lands on Page 1), followed by M1 Data Quality, M2 Unit Economics, M3 12 Questions, M4 Experiment Readout, Bonus Halo & Forecast, and M7 AI Judgment.
+- Visually inspected all 4 charts and 7 PDF pages to fix table wrapping, title margins, and negative-base lift display.
+- Created root `README.md` with project summary, structure, local reproduction steps, and deployment link placeholders.
+- Updated `docs/M7_AI_LOG.md`.
