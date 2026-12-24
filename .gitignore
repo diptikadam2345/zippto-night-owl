@@ -16,6 +16,6 @@ Thumbs.db
 *.tmp
 
 # Raw datasets and local DuckDB database (commit data_cleaned/*.parquet for dashboard)
-dataset/*.csv
+dataset/
 *.duckdb
 *.duckdb.wal

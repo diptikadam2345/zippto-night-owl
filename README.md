@@ -78,4 +78,4 @@ uv pip install -r requirements.txt --python .venv/Scripts/python.exe
 .venv/Scripts/streamlit.exe run dashboard/app.py
 ```
 
-Note: `dashboard/app.py` reads directly from `data_cleaned/*.parquet` and runs standalone without `dataset/*.csv`, `zippto.duckdb`, or any external API keys.
+Note: `dashboard/app.py` reads directly from `data_cleaned/*.parquet` and runs standalone without `dataset/`, `zippto.duckdb`, or any external API keys. On macOS/Linux, replace `.venv/Scripts/` with `.venv/bin/`.

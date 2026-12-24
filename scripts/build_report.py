@@ -429,10 +429,10 @@ def build_pdf(
     memo_hdr = Table(
         [
             [Paragraph("<b>TO:</b> Chief Financial Officer, Zippto", styles["small"]), Paragraph("<b>DATE:</b> 24 December 2026", styles["small"])],
-            [Paragraph("<b>FROM:</b> Analytics & Strategy", styles["small"]), Paragraph("<b>SCOPE:</b> 8-Week Launch Review (28 Sep – 22 Nov 2026)", styles["small"])],
+            [Paragraph("<b>FROM:</b> Analytics & Strategy", styles["small"]), Paragraph("<b>SCOPE:</b> 8-Week Launch (28 Sep – 22 Nov 2026)", styles["small"])],
             [Paragraph("<b>SUBJECT:</b> Night delivery is losing ₹715k in 8 weeks — end free delivery and cut 02:00–04:00 AM hours", styles["small"]), ""],
         ],
-        colWidths=[usable_w * 0.63, usable_w * 0.37],
+        colWidths=[usable_w * 0.56, usable_w * 0.44],
     )
     memo_hdr.setStyle(TableStyle([
         ("SPAN", (0, 2), (1, 2)),
@@ -497,7 +497,7 @@ def build_pdf(
     story.append(Paragraph("Key Risks & Immediate Actions", styles["h2"]))
     risk_rows = [
         ["Risk / Assumption", "Mitigation & 30-Day Action"],
-        ["Fixed cost stickiness: cutting 02-04 AM only saves ₹1,150/store-night if dark-store rent & night staff shifts flex proportionally.", "Confirm shift scheduling & utility flex with Ops before cutting 02:00–04:00; if ₹2,300/night is indivisible, pause Hyderabad & Gurugram night stores entirely (saves ₹1.03M / 8 weeks)."],
+        ["Fixed cost stickiness: cutting 02-04 AM only saves ₹1,150/store-night if dark-store rent & night staff shifts flex proportionally.", "Confirm shift scheduling & utility flex with Ops before cutting 02:00–04:00; if ₹2,300/night is indivisible, pause Hyderabad & Gurugram night stores entirely (eliminates -₹557k net night loss and ₹1.03M store overhead)."],
         ["Paid-fee backlash: charging ₹25 to prior free-delivery users could trigger short-term churn beyond W16 convergence.", "Monitor Week 17–18 cohort retention; test a ₹15 fee or ₹499+ minimum basket threshold in Bengaluru/Mumbai instead of blanket ₹0 delivery."],
         ["Higher night refund rate (2.72% GMV vs. 1.81% day) erodes margin even with fast 80.31% delivery.", "Audit cold-chain / picking accuracy on night shifts; cutting night refunds to day's 1.81% adds ~₹1/order and protects repeat trust."],
     ]
@@ -534,12 +534,23 @@ def build_pdf(
     story.append(Paragraph("Critical Cleaning Findings", styles["h2"]))
     findings = [
         f"<b>Mixed UTC/IST timestamps (Q11):</b> {audit['raw_utc_rows_legacy_pos']:,} raw rows in legacy_pos carried UTC 'Z' timestamps. Converting to IST before tagging hour prevented misclassifying late-evening IST orders and confirmed 0 night orders occurred pre-launch or at 04:00:00.",
-        f"<b>Duplicate order_id trap (Q10):</b> Exact row deduplication catches only {dup['exact_duplicate_rows']:,} rows; {dup['non_exact_duplicate_order_id_rows']:,} additional pairs had identical order_ids and business values across app (IST) and legacy_pos (UTC) or messy city casing. Total removed: {dup['total_duplicate_order_id_rows_removed']:,} ({q10['non_refund_order_dups']:.0f} order + {q10['refund_row_dups']:.0f} -R refund duplicates).",
+        f"<b>Duplicate order_id trap (Q10):</b> Exact row deduplication catches only {dup['exact_duplicate_rows']:,} rows; {dup['non_exact_duplicate_order_id_rows']:,} additional pairs had identical order_ids and business values across app (IST) and legacy_pos (UTC) or messy city casing. Total removed: {dup['total_duplicate_order_id_rows_removed']:,} ({int(q10['non_refund_order_dups']):,} order + {int(q10['refund_row_dups']):,} -R refund duplicates).",
         f"<b>City normalization:</b> Standardized {audit['city_variant_rows_fixed']:,} rows across 13 raw variants including trailing spaces ('bengaluru ', 'hyderabad ', 'Bangalore', 'BLR', 'Bombay', 'Gurgaon', 'Hyd'). Verified 0 mismatches against stores, riders, and customers tables.",
         f"<b>Refund timestamp attribution & 56-night boundary:</b> All {audit['refund_timestamp_audit']['refund_rows_total']:,} refund rows carry timestamps hours after delivery; {audit['refund_timestamp_audit']['refund_night_flag_differs_from_parent']:,} flip between day and night, {audit['refund_timestamp_audit']['refund_launch_flag_differs_from_parent']} pre-launch orders carry post-launch refund timestamps, and all {audit['refund_timestamp_audit']['refund_rows_on_2026_11_23']} rows on 2026-11-23 are refunds from 2026-11-22 orders. Attaching refunds to parent orders fixes timing and confirms exactly {audit['post_launch_nights']} post-launch nights (896 store-nights).",
     ]
     for f_txt in findings:
         story.append(Paragraph(f"- {f_txt}", styles["body"]))
+    story.append(Spacer(1, 3 * mm))
+    story.append(Paragraph("Cleaned Dimension & Calendar Coverage", styles["h2"]))
+    dim_tbl = [
+        ["Output Table (data_cleaned/)", "Rows", "Key Invariants Verified"],
+        ["orders_clean.parquet", f"{audit['orders_clean_rows']:,}", f"100% DELIVERED, IST range {audit['ist_min_delivered']} to {audit['ist_max_delivered']}"],
+        ["refunds_clean.parquet", f"{audit['refunds_clean_rows']:,}", "0 unmatched, 0 duplicate refunds per order, 66 full / 9,939 partial refunds"],
+        ["customers_clean.parquet", f"{audit['customers_rows']:,}", "Joined 1-to-1 with experiment_assignment.csv (21,098 free_delivery / 20,902 control)"],
+        ["stores_clean.parquet & riders_clean.parquet", f"{audit['stores_rows']} / {audit['riders_rows']}", f"{audit['night_enabled_stores']} night-enabled stores (4 per city); 0 city mismatches across tables"],
+        ["store_nights_calendar.parquet", f"{audit['total_store_nights']:,}", f"{audit['night_enabled_stores']} stores × {audit['post_launch_nights']} post-launch nights ({audit['zero_order_store_nights']} zero-order store-nights)"],
+    ]
+    story.append(make_table(dim_tbl, [usable_w * 0.34, usable_w * 0.12, usable_w * 0.54], "DV", "DVB", {1}, pad_v=3.2))
     story.append(PageBreak())
 
     # ==================== PAGE 3: M2 UNIT ECONOMICS ====================
@@ -566,6 +577,15 @@ def build_pdf(
             fmt_inr(r["contribution_margin_per_order"]),
             fmt_inr(r["total_contribution_inr"], 0),
         ])
+    city_tbl.append([
+        Paragraph("<b>All Night (Total)</b>", ParagraphStyle("tot_l", fontName="DVB", fontSize=7.7, leading=9.8, textColor=colors.HexColor("#1E293B"), alignment=0)),
+        Paragraph(f"<b>{int(night_seg['orders']):,}</b>", ParagraphStyle("tot_r", fontName="DVB", fontSize=7.7, leading=9.8, textColor=colors.HexColor("#1E293B"), alignment=2)),
+        Paragraph(f"<b>{night_seg['orders'] / audit['total_store_nights']:.2f}</b>", ParagraphStyle("tot_r", fontName="DVB", fontSize=7.7, leading=9.8, textColor=colors.HexColor("#1E293B"), alignment=2)),
+        Paragraph(f"<b>{fmt_inr(night_seg['variable_margin_per_order'])}</b>", ParagraphStyle("tot_r", fontName="DVB", fontSize=7.7, leading=9.8, textColor=colors.HexColor("#1E293B"), alignment=2)),
+        Paragraph(f"<b>{fmt_inr(night_seg['night_store_cost_per_order'])}</b>", ParagraphStyle("tot_r", fontName="DVB", fontSize=7.7, leading=9.8, textColor=colors.HexColor("#1E293B"), alignment=2)),
+        Paragraph(f"<b>{fmt_inr(night_seg['contribution_margin_per_order'])}</b>", ParagraphStyle("tot_r", fontName="DVB", fontSize=7.7, leading=9.8, textColor=colors.HexColor("#1E293B"), alignment=2)),
+        Paragraph(f"<b>{fmt_inr(night_seg['total_contribution_inr'], 0)}</b>", ParagraphStyle("tot_r", fontName="DVB", fontSize=7.7, leading=9.8, textColor=colors.HexColor("#1E293B"), alignment=2)),
+    ])
     story.append(make_table(city_tbl, [usable_w * 0.16, usable_w * 0.10, usable_w * 0.16, usable_w * 0.14, usable_w * 0.14, usable_w * 0.14, usable_w * 0.16], "DV", "DVB", {1, 2, 3, 4, 5, 6}, pad_v=3))
     story.append(PageBreak())
 
@@ -579,7 +599,7 @@ def build_pdf(
     q_tbl = [
         ["#", "Business Question", "Verified Answer", "SQL Source"],
         ["Q1", "Delivered orders after cleaning (all 16 weeks)", f"{q1:,}", "12_questions.sql -- Q1"],
-        ["Q2", "Net GMV (GMV - refunds) by city since launch, ranked", f"1. Bengaluru ₹{q2['Bengaluru']:,.0f}; 2. Mumbai ₹{q2['Mumbai']:,.0f}; 3. Gurugram ₹{q2['Gurugram']:,.0f}; 4. Hyderabad ₹{q2['Hyderabad']:,.0f}", "12_questions.sql -- Q2"],
+        ["Q2", "Net GMV (GMV - refunds) by city since launch, ranked", f"1. Bengaluru ₹{q2['Bengaluru']:,.2f}; 2. Mumbai ₹{q2['Mumbai']:,.2f}; 3. Gurugram ₹{q2['Gurugram']:,.2f}; 4. Hyderabad ₹{q2['Hyderabad']:,.2f}", "12_questions.sql -- Q2"],
         ["Q3", "Share of post-launch orders placed at night (%)", f"{q3['night_share_pct']:.2f}% ({int(q3['night_orders']):,} / {int(q3['total_post_launch_orders']):,})", "12_questions.sql -- Q3"],
         ["Q4", "Average order value (GMV) since launch", f"Night: {fmt_inr(q4['Night']['aov_gmv'])}; Day: {fmt_inr(q4['Day']['aov_gmv'])}", "12_questions.sql -- Q4"],
         ["Q5", "On-time % (delivered <= promised minutes)", f"Night: {q5['Night']['on_time_pct']:.2f}%; Day: {q5['Day']['on_time_pct']:.2f}%", "12_questions.sql -- Q5"],
@@ -591,7 +611,7 @@ def build_pdf(
         ["Q11", "Raw rows with timestamps stamped in UTC", f"{int(q11['raw_utc_rows']):,} (source_system = 'legacy_pos')", "12_questions.sql -- Q11"],
         ["Q12", "Night orders per assigned user & experiment lift", f"Free: {q12['free_delivery']['night_orders_per_user']:.4f}; Ctrl: {q12['control']['night_orders_per_user']:.4f}; Lift: +{q12['free_delivery']['lift_vs_control_pct']:.2f}%", "12_questions.sql -- Q12"],
     ]
-    story.append(make_table(q_tbl, [usable_w * 0.06, usable_w * 0.34, usable_w * 0.42, usable_w * 0.18], "DV", "DVB", pad_v=4.5))
+    story.append(make_table(q_tbl, [usable_w * 0.05, usable_w * 0.32, usable_w * 0.41, usable_w * 0.22], "DV", "DVB", pad_v=4.5))
     story.append(Spacer(1, 3 * mm))
     story.append(Paragraph(
         "Note on refund basis sensitivity (Q6 & Q7): Under gross-GMV net revenue (excluding refunds), night CM is -₹21.52 and day CM is +₹97.17. "
@@ -650,20 +670,27 @@ def build_pdf(
     ))
     halo_tbl = [["Comparison", "Outcome", "Estimate / Diff", "95% CI", "p-value"]]
     for r in s4["halo_cannibalization"]["experimental_post_day"]:
+        is_ord = "orders" in r["metric"]
+        ci_lo = f"{r['ci_low']:+.3f}" if is_ord else fmt_inr(r["ci_low"])
+        ci_hi = f"{r['ci_high']:+.3f}" if is_ord else fmt_inr(r["ci_high"])
         halo_tbl.append([
             "Randomized Post (W9-W16)",
             r["metric"],
-            f"{r['diff']:+.4f}" if "orders" in r["metric"] else fmt_inr(r["diff"]),
-            f"[{r['ci_low']:+.2f}, {r['ci_high']:+.2f}]",
+            f"{r['diff']:+.4f}" if is_ord else fmt_inr(r["diff"]),
+            f"[{ci_lo}, {ci_hi}]",
             f"{r['p_value']:.4f}",
         ])
-    edid = s4["halo_cannibalization"]["experimental_did"]["day_gmv_per_user"]
+    edid_ord = s4["halo_cannibalization"]["experimental_did"]["day_orders_per_user"]
+    edid_gmv = s4["halo_cannibalization"]["experimental_did"]["day_gmv_per_user"]
+    edid_vm = s4["halo_cannibalization"]["experimental_did"]["day_vm_per_user"]
     odid = s4["halo_cannibalization"]["observational_did"]["day_orders_per_user"]
-    halo_tbl.append(["Randomized DiD (W9-16 vs W1-8)", "Day GMV per user (INR)", fmt_inr(edid["did_estimate"]), f"[{edid['ci_low']:+.2f}, {edid['ci_high']:+.2f}]", f"{edid['p_value']:.4f}"])
+    halo_tbl.append(["Randomized DiD (W9-16 vs W1-8)", "Day orders per user", f"{edid_ord['did_estimate']:+.4f}", f"[{edid_ord['ci_low']:+.3f}, {edid_ord['ci_high']:+.3f}]", f"{edid_ord['p_value']:.4f}"])
+    halo_tbl.append(["Randomized DiD (W9-16 vs W1-8)", "Day GMV per user (INR)", fmt_inr(edid_gmv["did_estimate"]), f"[{fmt_inr(edid_gmv['ci_low'])}, {fmt_inr(edid_gmv['ci_high'])}]", f"{edid_gmv['p_value']:.4f}"])
+    halo_tbl.append(["Randomized DiD (W9-16 vs W1-8)", "Day variable margin per user (INR)", fmt_inr(edid_vm["did_estimate"]), f"[{fmt_inr(edid_vm['ci_low'])}, {fmt_inr(edid_vm['ci_high'])}]", f"{edid_vm['p_value']:.4f}"])
     halo_tbl.append(["Observational DiD (Biased)", "Day orders per user (Night vs Day-only)", f"{odid['did_estimate']:+.4f}", f"[{odid['ci_low']:+.3f}, {odid['ci_high']:+.3f}]", f"{odid['p_value']:.4f}"])
-    story.append(make_table(halo_tbl, [usable_w * 0.27, usable_w * 0.34, usable_w * 0.13, usable_w * 0.16, usable_w * 0.10], "DV", "DVB", {2, 4}, pad_v=3))
-    story.append(Spacer(1, 2.5 * mm))
-    story.append(Image(str(chart_paths["forecast"]), width=usable_w, height=usable_w * (3.6 / 9.5)))
+    story.append(make_table(halo_tbl, [usable_w * 0.27, usable_w * 0.32, usable_w * 0.13, usable_w * 0.18, usable_w * 0.10], "DV", "DVB", {2, 4}, pad_v=2.6))
+    story.append(Spacer(1, 2.0 * mm))
+    story.append(Image(str(chart_paths["forecast"]), width=usable_w, height=usable_w * (3.3 / 9.5)))
     story.append(Spacer(1, 2 * mm))
 
     fc_tbl = [["Week", "Dates", "Status Quo Forecast", "80% PI", "95% PI", "Remove Free Delivery"]]
@@ -695,6 +722,7 @@ def build_pdf(
         ["Stage 2", "Cross-checked DuckDB SQL vs. pandas across 3 refund bases and compared pro-rata vs. hourly store-cost splits.", "Pro-rata store-night allocation (~₹70/order) masks the 03–04 AM collapse. Equal hourly allocation (₹575/store-hour) reveals 00–01 is +₹3.97/order while 03–04 loses -₹128.06/order."],
         ["Stage 3", "Compared naive order-level t-tests vs. customer-clustered OLS SEs and added tenure/city covariate controls.", "Naive order-level SEs ignore 85.7% repeat buyers and overstate precision (full CM p = 6.7e-290 vs. clustered 1.2e-203). Adjusted OLS confirmed the 2.95-day tenure skew changes lift by only 0.0002 orders/user."],
         ["Stage 4", "Compared randomized DiD vs. observational night-buyer DiD; tested Holt simulate() index handling.", "Observational DiD leans negative (-0.053 orders/user, p = 0.089) due to selection bias, whereas randomized DiD proves zero cannibalization. Fixed Holt simulate() ValueError by enforcing DatetimeIndex(freq='D')."],
+        ["Stage 5–6", "Verified Streamlit AppTest across filter states, live Plotly rendering, and all 7 rendered PDF pages.", "Caught Plotly parsing '00-01'..'03-04' as dates (fixed with category axis), masked negative-base lift %, wrapped ReportLab table cells in Paragraph flowables, and enforced strict 1-page CFO memo bound."],
     ]
     story.append(make_table(m7_tbl, [usable_w * 0.11, usable_w * 0.35, usable_w * 0.54], "DV", "DVB", pad_v=5))
 

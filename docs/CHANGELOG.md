@@ -48,3 +48,8 @@ All notable project changes are logged here by stage.
 - Standardized `<1e-100` p-value formatting and `"—"` Lift % on negative baselines in both `dashboard/app.py` (Tab 2) and `scripts/build_report.py` (Page 5 M4 table).
 - Renamed and rounded Tab 3 Halo & Forecast table columns (`Forecast Orders`, `80%/95% PI`, `User Segment`, `Period`, 2-decimal rates/currency).
 - Re-verified `streamlit.testing.v1.AppTest` (0 exceptions) and regenerated `report/Zippto_Night_Owl_Report.pdf`.
+
+## Final Submission Audit & Polish (2026-12-25)
+- **PDF (`scripts/build_report.py` -> `report/Zippto_Night_Owl_Report.pdf`)**: Tightened Page 1 `SCOPE:` header width so it stays on one line and clarified Hyderabad/Gurugram pause net vs. fixed-cost savings (`-₹557k` net CM / `₹1.03M` overhead); added cleaned dimension/calendar table on Page 2 and comma formatting on `3,579`; added bold `All Night (Total)` reconciliation row on Page 3; widened Q-table SQL column and formatted Q2 Net GMV to 2 decimals on Page 4; added `Day orders/user` and `Day VM/user` DiD rows with consistent `₹` CI formatting on Page 6; added Stage 5–6 QA entry on Page 7.
+- **Dashboard (`dashboard/app.py`)**: Prevented 1280×800 KPI card/delta truncation via concise deltas and compact metric sizing; moved long waterfall breakdown to caption and Store ID axis label; placed chart legends below plots and shortened titles to prevent right-edge clipping; stacked City × Hour-Band and Halo tables vertically and combined 80%/95% PI bounds so tables no longer clip horizontally; fixed `"worst store"` routing in Tab 4 and unified `₹` symbols.
+- **Git & Repo**: Ignored `dataset/` cleanly in `.gitignore` and added macOS/Linux `.venv/bin/` note in `README.md`.
